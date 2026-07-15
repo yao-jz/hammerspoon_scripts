@@ -151,4 +151,7 @@ function M.bindHotkeys()
   hs.hotkey.bind({ "cmd", "alt", "ctrl" }, "V", M.toggle)
 end
 
+-- Uniform entry point used by init.lua's module loader.
+M.start = M.bindHotkeys
+
 return M

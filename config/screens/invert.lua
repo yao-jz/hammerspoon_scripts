@@ -45,4 +45,7 @@ function M.bindHotkeys()
   windowWatcher:subscribe({ hs.window.filter.windowFocused }, onWindowFocused)
 end
 
+-- Uniform entry point used by init.lua's module loader.
+M.start = M.bindHotkeys
+
 return M

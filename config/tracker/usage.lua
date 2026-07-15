@@ -506,8 +506,8 @@ loadDayFromDisk = function(dateKey)
 end
 
 -- Call from the Hammerspoon console:
---   require('config.tracker').printSummary()             -- today
---   require('config.tracker').printSummary('2026-01-20') -- a specific date
+--   require('config.tracker.usage').printSummary()             -- today
+--   require('config.tracker.usage').printSummary('2026-01-20') -- a specific date
 function M.printSummary(dateKey)
   dateKey = dateKey or dateKeyFromTs(hs.timer.secondsSinceEpoch())
 

@@ -13,7 +13,7 @@ function M.bind()
 
   -- Reload the config
   hs.hotkey.bind(hyper, "R", function()
-    local ok, tracker = pcall(require, "config.tracker")
+    local ok, tracker = pcall(require, "config.tracker.usage")
     if ok and tracker and tracker.flushAndSave then
       tracker.flushAndSave()
     end
@@ -28,7 +28,7 @@ function M.bind()
 
   -- Print today's screen usage summary (short version)
   hs.hotkey.bind(hyper, "U", function()
-    local ok, tracker = pcall(require, "config.tracker")
+    local ok, tracker = pcall(require, "config.tracker.usage")
     if not ok or not tracker or not tracker.showTodaySummary then
       hs.alert.show("Tracker not available")
       return
@@ -36,5 +36,8 @@ function M.bind()
     tracker.showTodaySummary()
   end)
 end
+
+-- Uniform entry point used by init.lua's module loader.
+M.start = M.bind
 
 return M
