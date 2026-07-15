@@ -1,0 +1,8 @@
+# Personal usage data — never commit this (contains app/domain history)
+data/
+
+# Hammerspoon Spoons (installed per machine)
+Spoons/
+
+# macOS
+.DS_Store
