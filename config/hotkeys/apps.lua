@@ -20,6 +20,10 @@ local LEFT_OPTION_APP_TOGGLES = {
   c = "Visual Studio Code",
   ["1"] = "Finder",
   ["2"] = "Google Chrome",
+  ["["] = "System Settings",
+  s = "Slack",
+  t = "Microsoft Teams",
+  a = "Microsoft Outlook",
 }
 
 ----------------------------------------------------------------------

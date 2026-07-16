@@ -17,7 +17,7 @@ you put in the `ENABLED` list) and lives in its own file.
 | `screens.invert` | `config/screens/invert.lua` | Toggle screen color inversion and keep the state across focus changes / multiple monitors. | `Hyper` + `I` |
 | `screens.mouse_vline` | `config/screens/mouse_vline.lua` | Show a vertical line at the mouse position that follows the cursor (full screen height). | `Hyper` + `V` |
 | `hotkeys.basic` | `config/hotkeys/basic.lua` | Open the config dir, reload config, print today's usage summary, plus a placeholder slot. | `Hyper` + `E` / `R` / `U` / `1` |
-| `hotkeys.apps` | `config/hotkeys/apps.lua` | Toggle apps: focus if not frontmost, hide if frontmost. Fires only on the **left** Option key. | `LOpt` + `C` → VS Code, `1` → Finder, `2` → Chrome |
+| `hotkeys.apps` | `config/hotkeys/apps.lua` | Toggle apps: focus if not frontmost, hide if frontmost. Fires only on the **left** Option key. | `LOpt` + `C` → VS Code, `1` → Finder, `2` → Chrome, `[` → System Settings, `S` → Slack, `T` → Teams, `A` → Outlook |
 | `tracker.usage` | `config/tracker/usage.lua` | Track daily foreground app time (and per-domain time for Chrome), pausing while the screen is locked/asleep. | writes to `data/` |
 | `window.tiling` | `config/window/tiling.lua` | Move/resize the focused window: halves, thirds, quarters, maximize, plus undo. Fires only on **left** Control + **left** Option. | `LCtrl`+`LOpt` + arrows / `D`·`F`·`G` / `U`·`I`·`J`·`K` / `Return` / `Delete` |
 
