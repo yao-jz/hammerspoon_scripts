@@ -26,6 +26,17 @@ function M.bind()
     hs.alert.show("Hyper+1 pressed (TODO: bind to your favorite app)")
   end)
 
+  -- Report why the Left-Option app hotkeys might be dead (secure input, etc.).
+  -- Uses hs.hotkey (Carbon), which keeps working when event taps are blocked.
+  hs.hotkey.bind(hyper, "H", function()
+    local ok, apps = pcall(require, "config.hotkeys.apps")
+    if not ok or not apps or not apps.diagnose then
+      hs.alert.show("apps module not available")
+      return
+    end
+    apps.diagnose()
+  end)
+
   -- Print today's screen usage summary (short version)
   hs.hotkey.bind(hyper, "U", function()
     local ok, tracker = pcall(require, "config.tracker.usage")

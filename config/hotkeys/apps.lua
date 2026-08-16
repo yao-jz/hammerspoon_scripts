@@ -24,6 +24,8 @@ local LEFT_OPTION_APP_TOGGLES = {
   s = "Slack",
   t = "Microsoft Teams",
   a = "Microsoft Outlook",
+  q = "网易有道翻译",
+  y = "Preview",
 }
 
 ----------------------------------------------------------------------
@@ -34,10 +36,15 @@ local LEFT_OPTION_APP_TOGGLES = {
 
 local LEFT_OPTION_MASK = 0x20 -- NX_DEVICELALTKEYMASK
 
+-- How often the watchdog checks that the tap is still alive (seconds).
+local WATCHDOG_INTERVAL = 5
+
 -- keyCode -> handler(), only invoked when LEFT Option is the sole modifier.
 local leftOptionBindings = {}
 
 local keyTap = nil
+local watchdogTimer = nil
+local secureInputWasOn = false
 
 ----------------------------------------------------------------------
 -- Helpers
@@ -114,6 +121,57 @@ local function handleKeyDown(event)
 end
 
 ----------------------------------------------------------------------
+-- Watchdog
+--
+-- These bindings are an hs.eventtap, and macOS silently starves every event tap
+-- while "secure input" is on. Some app turns that on for a password field and
+-- occasionally forgets to turn it back off (VS Code's integrated terminal is a
+-- repeat offender), at which point the hotkeys stop working with no error
+-- anywhere. macOS can also disable a tap outright if a callback times out.
+--
+-- So: re-arm the tap if it died, and say out loud who is holding secure input
+-- rather than failing silently.
+----------------------------------------------------------------------
+
+-- Name of the app currently holding secure input, or nil if none is.
+-- Only the IO registry knows the owning pid, so shell out to ioreg, asking for
+-- just the Root entry rather than paying for a full `ioreg -l` dump.
+local function secureInputHolder()
+  local out = hs.execute(
+    "ioreg -n Root -d1 -w 0 | grep -o 'kCGSSessionSecureInputPID\"=[0-9]*' | head -1")
+  local pid = out and tonumber(out:match("=(%d+)"))
+  if not pid or pid == 0 then return nil end
+  local app = hs.application.applicationForPID(pid)
+  return (app and app:name()) or string.format("pid %d", pid)
+end
+
+-- True when macOS is withholding key events from every event tap.
+local function secureInputEnabled()
+  if hs.eventtap.isSecureInputEnabled then
+    return hs.eventtap.isSecureInputEnabled()
+  end
+  return secureInputHolder() ~= nil -- older Hammerspoon builds
+end
+
+local function checkTapHealth()
+  if keyTap and not keyTap:isEnabled() then
+    hs.printf("[HS] apps.lua: event tap was disabled, restarting it")
+    keyTap:start()
+  end
+
+  local isOn = secureInputEnabled()
+
+  if isOn and not secureInputWasOn then
+    local holder = secureInputHolder() or "some app"
+    hs.alert.show("Secure input on (" .. holder .. ")\nLeft-Option app hotkeys are blocked", 5)
+    hs.printf("[HS] apps.lua: secure input enabled by %s, Option hotkeys blocked", holder)
+  elseif secureInputWasOn and not isOn then
+    hs.alert.show("Secure input cleared: Option hotkeys work again", 2)
+  end
+  secureInputWasOn = isOn
+end
+
+----------------------------------------------------------------------
 -- Public API
 ----------------------------------------------------------------------
 
@@ -131,6 +189,24 @@ function M.bind()
   if keyTap then keyTap:stop() end
   keyTap = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, handleKeyDown)
   keyTap:start()
+
+  if watchdogTimer then watchdogTimer:stop() end
+  secureInputWasOn = false
+  watchdogTimer = hs.timer.doEvery(WATCHDOG_INTERVAL, checkTapHealth)
+end
+
+-- Manual health check: reports the current state instead of only reacting to
+-- changes. Handy to bind to a hotkey, or to call from the Hammerspoon console.
+function M.diagnose()
+  local holder = secureInputEnabled() and (secureInputHolder() or "an unknown app") or nil
+  local lines = {
+    "Option hotkeys: " .. ((keyTap and keyTap:isEnabled()) and "tap running" or "TAP DEAD"),
+    "Secure input:   " .. (holder and ("BLOCKED by " .. holder) or "off"),
+  }
+  local msg = table.concat(lines, "\n")
+  hs.alert.show(msg, 5)
+  hs.printf("[HS] apps.lua diagnose:\n%s", msg)
+  return msg
 end
 
 -- Uniform entry point used by init.lua's module loader.

@@ -16,8 +16,8 @@ you put in the `ENABLED` list) and lives in its own file.
 | --- | --- | --- | --- |
 | `screens.invert` | `config/screens/invert.lua` | Toggle screen color inversion and keep the state across focus changes / multiple monitors. | `Hyper` + `I` |
 | `screens.mouse_vline` | `config/screens/mouse_vline.lua` | Show a vertical line at the mouse position that follows the cursor (full screen height). | `Hyper` + `V` |
-| `hotkeys.basic` | `config/hotkeys/basic.lua` | Open the config dir, reload config, print today's usage summary, plus a placeholder slot. | `Hyper` + `E` / `R` / `U` / `1` |
-| `hotkeys.apps` | `config/hotkeys/apps.lua` | Toggle apps: focus if not frontmost, hide if frontmost. Fires only on the **left** Option key. | `LOpt` + `C` → VS Code, `1` → Finder, `2` → Chrome, `[` → System Settings, `S` → Slack, `T` → Teams, `A` → Outlook |
+| `hotkeys.basic` | `config/hotkeys/basic.lua` | Open the config dir, reload config, print today's usage summary, diagnose dead Option hotkeys, plus a placeholder slot. | `Hyper` + `E` / `R` / `U` / `H` / `1` |
+| `hotkeys.apps` | `config/hotkeys/apps.lua` | Toggle apps: focus if not frontmost, hide if frontmost. Fires only on the **left** Option key. | `LOpt` + `C` → VS Code, `1` → Finder, `2` → Chrome, `[` → System Settings, `S` → Slack, `T` → Teams, `A` → Outlook, `Q` → 网易有道翻译, `Y` → Preview |
 | `tracker.usage` | `config/tracker/usage.lua` | Track daily foreground app time (and per-domain time for Chrome), pausing while the screen is locked/asleep. | writes to `data/` |
 | `window.tiling` | `config/window/tiling.lua` | Move/resize the focused window: halves, thirds, quarters, maximize, plus undo. Fires only on **left** Control + **left** Option. | `LCtrl`+`LOpt` + arrows / `D`·`F`·`G` / `U`·`I`·`J`·`K` / `Return` / `Delete` |
 
@@ -33,6 +33,28 @@ Notes on individual modules:
   (Cursor, VS Code, Chrome) that otherwise resist programmatic resizing.
 - **`tracker.usage`** uses AppleScript to read Chrome's active-tab domain, so
   macOS may ask you to allow Automation for Chrome.
+
+### When the Left-Option hotkeys stop working
+
+Every `hs.eventtap` on the system goes deaf while macOS has **secure input**
+turned on — something an app enables for a password field and occasionally
+forgets to turn off again (VS Code's integrated terminal is a repeat offender).
+`hotkeys.apps` and `window.tiling` then silently do nothing, while the `Hyper`
+hotkeys in `hotkeys.basic` keep working, because those are Carbon hotkeys rather
+than event taps.
+
+`hotkeys.apps` watches for this: it re-arms its tap if macOS disables it, and
+shows an alert naming the offending app when secure input comes on or goes off.
+Press `Hyper` + `H` at any time for the current state. To confirm from a shell:
+
+```bash
+ioreg -n Root -d1 -w 0 | grep -o 'kCGSSessionSecureInputPID"=[0-9]*'
+```
+
+No output (or `=0`) means secure input is off. Otherwise look up that PID with
+`ps -p <pid> -o command=`, then dismiss whatever password prompt that app is
+showing — or quit and reopen it. The hotkeys recover immediately; no Hammerspoon
+reload needed.
 
 ### `window.tiling` chord reference
 
