@@ -23,6 +23,8 @@ local AVAILABLE = {
   ["hotkeys.apps"]        = "config.hotkeys.apps",
   ["tracker.usage"]       = "config.tracker.usage",
   ["window.tiling"]       = "config.window.tiling",
+  ["ui"]                  = "config.ui",
+  ["timer"]               = "config.timer",
 }
 
 --------------------------------------------------------------------------------
@@ -36,6 +38,8 @@ local ENABLED = {
   "hotkeys.apps",
   "tracker.usage",
   "window.tiling",
+  "ui",
+  "timer",
 }
 
 -- Load and start each enabled module.
@@ -49,6 +53,7 @@ for _, name in ipairs(ENABLED) do
       local ok, err = pcall(mod.start)
       if not ok then
         hs.printf("[Hammerspoon] Module '%s' failed to start: %s", name, err)
+        if name == "ui" then hs.alert.show("Atelier failed to start: " .. tostring(err), 7) end
       end
     elseif mod then
       hs.printf("[Hammerspoon] Module '%s' has no start() function", name)

@@ -6,3 +6,6 @@ Spoons/
 
 # macOS
 .DS_Store
+
+# Locally compiled AppKit input helper
+config/ui/native/bin/

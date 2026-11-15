@@ -16,6 +16,9 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HS_DIR="$HOME/.hammerspoon"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
+# Build before touching the live installation. Uses Apple's local Swift compiler.
+bash "$REPO_DIR/config/ui/native/build.sh"
+
 # Top-level entries in this repo to link into ~/.hammerspoon.
 ITEMS=("init.lua" "config")
 
